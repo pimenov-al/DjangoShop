@@ -1,0 +1,112 @@
+1.  Настраиваем среду - делаем всякое...
+    ставлю пакет pip-tools
+
+#    делаю req.in - фиксирую версию питона и еще что-то важное
+#    потом в терминале pip-compile.exe
+#    получаю req.in, руками его не редачу
+#    обновляю также.
+#    потом в терминале pip-sync.exe - синхронизация версий
+
+    pip install -r requirements.in
+    Поставит что надо и удалит что лишнее
+
+    создаем проект Django_shop | Booking
+    django-admin startproject Django_shop
+    появляется папка Django_shop и файл manage.py
+    убираем лишнюю папку Django_shop, файлы из нее переносим на 1 ур выше
+
+    Комитим это в новую ветку и продолжаем дальше.
+
+
+2.  Делаем модели объектов для бд
+        для этого создаем приложение api
+        python .\manage.py startapp api
+        появляется папка приложения api
+        api добавляем в settings.py в раздел INSTALLED_APPS
+    В файле api\models.py описываем модели таблиц
+
+    регаем созданного юзера в settings.py
+    т.к. django м.б. только один юзер
+    в конце файла, после STATIC_URL,
+    пишем AUTH_USER_MODEL = "api.ApiUser"
+
+3.  Создаем и применяем миграцию
+    миграция просто описывет изменения в БД на момент времени
+    создаем:
+    терминал python .\manage.py makemigrations
+    в папке migrations появится файл с первой миграцией 0001_initial.py
+    применяем:
+    терминал  python .\manage.py migrate
+    появился файл db.sqlite3
+
+4.  Пишем сериализаторы / превращает объект на языке python  в JSON
+    создаем файл api/serializers.py
+    он будет наследоваться от другого класса
+    заполняем файл
+
+5.  Теперь делаем представления, они же - вьюхи
+    заполняем файл view.py
+
+6.  Создаем и заполняем api/urls.py
+    там будут шаблоны urls
+    потом правим корневой booking/urls.py
+
+7.  Пробуем запустить сервер
+    python .\manage.py runserver 8000
+
+    и зайти на него по ссылке http... порт 8000
+    Starting development server at http://127.0.0.1:8000/
+    Quit the server with CTRL-BREAK.
+
+ 8. Дополняем api/urls.py роутерами по каждой вьюхе
+
+9.  Запускаем и заходим на сервер
+    python .\manage.py runserver 8000
+    Starting development server at http://127.0.0.1:8000/
+    там 4 api,
+    добавляем юзера (user, password 123456)
+    добавляем отель и номера, весь список с новыми показываются не сразу
+    надо выйти в корень и вернуться
+    добавляем __str__
+
+10. редачим view
+    делаем, чтоб для выбранного отеля показывались только свободные номера
+    эта опция - показать только свободные работает, если в адресную сроку ввести id отеля
+    http://127.0.0.1:8000/hotels/1/
+    тогда появится кнопка extra actions/Rooms
+    которая и покажет именно свободные комнаты.
+
+11. Аутентификация
+    booking/urls - добавляем 2 нов пути
+    settings.py  - смотрим документацию:
+       dj-rest-fr -> api guide -> auth -> setting the auth scheme...
+       https://www.django-rest-framework.org/api-guide/authentication/
+    вставляем из дока код...
+    теперь на сайте в топе появился "Log In"
+    user, password 123456
+    теперь запросы на сервер будут идти от него
+
+12. Авторизация
+    добавляем permissions, т.е. что эзер может /не может делать
+    идем в документацию dj-rest-fr -> api guide -> permissions
+    https://www.django-rest-framework.org/api-guide/permissions/
+    берем из дока Setting the permission policy
+    идем в settings -> rest framework и вставляем
+    после это доступ к api будет только если залогиниться
+    там вариант IsAuthenticated, есть другие варианты permissions...
+    мы ставим IsAuthenticatedOrReadOnly...
+    теперь api видим без логина, но изменять данные можем только с логином
+
+    дальше он проверяет авторизацию в программе POSTmen
+    ? https://www.postman.com/
+
+>>>>>>>>>>>>>>> я здесь
+
+дальше:
+комитим, пушим и пул реквест
+
+
+
+
+
+
