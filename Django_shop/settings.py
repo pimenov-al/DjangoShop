@@ -37,6 +37,9 @@ INSTALLED_APPS = [
     "django.contrib.sessions",
     "django.contrib.messages",
     "django.contrib.staticfiles",
+    "rest_framework",
+    "api",
+    #"rest_framework.authtoken",
 ]
 
 MIDDLEWARE = [
@@ -115,3 +118,25 @@ USE_TZ = True
 # https://docs.djangoproject.com/en/6.0/howto/static-files/
 
 STATIC_URL = "static/"
+
+AUTH_USER_MODEL = "api.ApiUser"
+
+DEFAULT_AUTO_FIELD = 'django.db.models.BigAutoField'
+
+REST_FRAMEWORK = {
+    'DEFAULT_AUTHENTICATION_CLASSES': [
+        'rest_framework.authentication.BasicAuthentication',
+        'rest_framework.authentication.SessionAuthentication',
+        # это добавили к схеме из сайте:
+        'rest_framework.authentication.TokenAuthentication',
+    ],
+
+'DEFAULT_PERMISSION_CLASSES': [
+        'rest_framework.permissions.IsAuthenticatedOrReadOnly',
+    ]
+    # эти классы сейчас указаны глобально,
+    # но можно указать их по каждой view по разному
+    # например сейчас в view в class UserModelViewSet добавили:
+    # authentication_classes = []
+    # permission_classes = []
+}
