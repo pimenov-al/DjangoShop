@@ -4,9 +4,12 @@ from django.db import models
 # Create your models here.
 # класс Юзер
 class ApiUser(AbstractUser): #будет создан класс с дефолтными полями
-
+    #MONTH_CHOICES = [(str(i), calendar.month_name[i]) for i in range(1, 13)]
+    #month = models.CharField(max_length=9, choices=MONTH_CHOICES, default='1')...
+    type_choices = [("supplier", "Поставщик"), ("customer", "Покупатель")]
+    usertype = models.CharField(max_length=8, choices=type_choices, default='1')
     #заглушка - пока буду просто вводить Поставщик/ Покупатель
-    usertype = models.CharField(max_length=20)
+    #usertype = models.CharField(max_length=20)
 
     #тип юзера, нужно только 2 фикс значения: поставщик или покупатель
     # https://external.software/archives/75416
