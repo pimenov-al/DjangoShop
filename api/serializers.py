@@ -3,8 +3,6 @@ from rest_framework import validators
 from api.models import ApiUser, Storage, Product, Purchase, Sale
 
 
-# СДЕЛАТЬ - проверить что норм. протяну выбор типа юзера из списка - поставщик, покупатель
-
 class UserSerializer(serializers.Serializer):
     # какие поля хотии отдавать\получать
     # валидатор проверяет уникальность (имя пользователя и почта)
