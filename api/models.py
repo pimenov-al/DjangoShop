@@ -1,7 +1,6 @@
 from django.contrib.auth.models import AbstractUser
 from django.db import models
 
-# Create your models here.
 # класс Юзер
 class ApiUser(AbstractUser): #будет создан класс с дефолтными полями
     #заглушка - пока буду просто вводить Поставщик/ Покупатель
@@ -10,10 +9,10 @@ class ApiUser(AbstractUser): #будет создан класс с дефолт
     # https://external.software/archives/75416
     # https://progler.ru/blog/kak-ispolzovat-django-field-choices
     type_choices = [
-        ("supplier", "Поставщик"),
-        ("customer", "Покупатель")
+        ("Поставщик", "Поставщик"),
+        ("Покупатель", "Покупатель")
     ]
-    usertype = models.CharField(max_length=8, choices=type_choices, default='1')
+    usertype = models.CharField(max_length=128, choices=type_choices) #, default='1')
 
 
 class Storage(models.Model):
@@ -42,45 +41,36 @@ class Product(models.Model):
 
 # Закупка (поставка)
 class Purchase(models.Model):
-    product = models.ForeignKey(
-        Product,
-        related_name="purchases",
-        on_delete=models.CASCADE
-    )
-    # закупаем только у поставщика
+
     user = models.ForeignKey(
         ApiUser,
         related_name="purchases",
         on_delete=models.CASCADE
     )
 
+    product = models.ForeignKey(
+        Product,
+        related_name="purchases",
+        on_delete=models.CASCADE
+    )
     # добавил кол-вол товара, => 0
     quantity = models.PositiveIntegerField(default=0)
-
-    """
-    def __str__(self):
-        #return f"{self.user.username}; {self.room.hotel.name}; {self.room.num}"
-        return f"{self.user.type}; {self.product.storage.name}; {self.product.name}"
-    """
 
 
 # Продажа
 class Sale(models.Model):
-        product = models.ForeignKey(
-            Product,
-            related_name="sales",
-            on_delete=models.CASCADE
-        )
-        # продаем только покупателю
+
         user = models.ForeignKey(
             ApiUser,
             related_name="sales",
             on_delete=models.CASCADE
         )
 
+        product = models.ForeignKey(
+            Product,
+            related_name="sales",
+            on_delete=models.CASCADE
+        )
+
         # добавил кол-вол товара, => 0
         quantity = models.PositiveIntegerField(default=0)
-        """
-        def __str__(self):
-            return f"{self.user.type}; {self.product.storage.name}; {self.product.name}"
-        """

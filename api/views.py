@@ -1,3 +1,5 @@
+from http.client import responses
+
 from django.contrib.auth.decorators import permission_required
 from django.shortcuts import render
 from django.contrib.admin import action
@@ -6,12 +8,9 @@ from rest_framework.decorators import action
 from rest_framework.generics import get_object_or_404
 from rest_framework.response import Response
 
-from api.models import (ApiUser,
-                        Purchase,
-                        Sale,
-                        Storage,
-                        Product
-                        )
+from django.contrib.auth.models import AbstractUser
+from django.db import models
+
 from api.serializers import (UserSerializer,
                              PurchaseSerializer,
                              SaleSerializer,
@@ -25,7 +24,6 @@ from api.models import (ApiUser,
                         Purchase
                         )
 
-# Create your views here.
 
 # смотрим юзеров
 class UserModelViewSet(viewsets.ModelViewSet):
@@ -35,17 +33,16 @@ class UserModelViewSet(viewsets.ModelViewSet):
     #authentication_classes = []
     #permission_classes = []
     # Разрешаем доступ для всех
-    permission_classes = [permissions.AllowAny]
+#    permission_classes = [permissions.AllowAny]
 
 
 # смотрим склады
 class StorageModelViewSet(viewsets.ModelViewSet):
     queryset = Storage.objects.all()
     serializer_class = StorageSerializer
-    # Разрешаем доступ только для аутентифицированных юзеров
-    permission_classes = [permissions.IsAuthenticated]
-    # < -------- нужен ли этот код?
-    """
+    # СМОТРЯТ ВСЕ
+
+    """                                          < -------- нужен ли этот код?
     # показываем только свободные комнаты
     @action(detail=True)
     # endpoint будет называться как напишем после def
@@ -56,56 +53,60 @@ class StorageModelViewSet(viewsets.ModelViewSet):
             ProductSerializer(free_products, many=True).data
         )
     """
+
+
 # смотрим товар
 class ProductModelViewSet(viewsets.ModelViewSet):
     queryset = Product.objects.all()
     serializer_class = ProductSerializer
-    # Разрешаем доступ только для аутентифицированных юзеров
-    permission_classes = [permissions.IsAuthenticated]
+    # СМОТРЯТ ВСЕ
 
 
 # смотрим закупки
 class PurchaseModelViewSet(viewsets.ModelViewSet):
     queryset = Purchase.objects.all()
     serializer_class = PurchaseSerializer
-    # Разрешаем доступ только для аутентифицированных юзеров
+    # Разрешаем доступ только для аутентифицированных юзеров - OK
     permission_classes = [permissions.IsAuthenticated]
-
     # Меняем метод сохранения объекта
     def perform_create(self, serializer):
         user = self.request.user # Получаем текущего юзера
-        # проверяем что он Поставщик
-        if user.usertype != "supplier":
-            raise permissions.PermissionDenided("Закупка доступна только поставщикам")
-        # здесь надо сложить остаток с поставкой
-        # надо получить данные по остаткам продукта на
-        product = serializer.validated_data["product"]  # Получение товара из валидированных данных
-        # Увеличиваем количество товара на складе
-        product.quantity += (serializer.validated_data)
+        # проверяем что он Поставщик------------- OK
+        Response({'usertype': user.usertype})
+        if user.usertype != "Поставщик":
+            raise ValueError("Закупка доступна только поставщикам")
+        # Получение товара из валидированных данных
+        product = serializer.validated_data["product"]
+        # Увеличиваем количество товара на складе ------------- OK
+        product.quantity += serializer.validated_data["quantity"]
         product.save()  # Сохранение обновленного товара
-
-        serializer.save(supplier=user) # сохраняем экземпляр с указанием поставщика
-
+        # сохраняем экземпляр с указанием поставщика
+        serializer.save()
 
 # смотрим продажи
 class SaleModelViewSet(viewsets.ModelViewSet):
     queryset = Sale.objects.all()
     serializer_class = SaleSerializer
-    # Разрешаем доступ только для аутентифицированных юзеров
+    # Разрешаем доступ только для аутентифицированных юзеров - OK
     permission_classes = [permissions.IsAuthenticated]
-
     # Меняем метод сохранения объекта
     def perform_create(self, serializer):
         user = self.request.user # Получаем текущего юзера
-        # проверяем что он Поставщик
-        if user.usertype != "customer":
-            raise permissions.PermissionDenided("Продажа доступна только покупателям")
-        product = serializer.validated_data["product"]  # Получение товара из валидированных данных
-        # Проверка что хватит остака
-        # Если запрашиваемое количество больше остатка
-        if serializer.validated_data["quantity"]:
-            raise serializer.ValidationError("Количество превышает остаток на складе")
-        serializer.save(customer=user)  # Сохранение объекта с указанием покупателя
-        # Уменьшаем количество товара на складе
-        product.quantity -= (serializer.validated_data)
+        # проверяем что он Покупатель ------------- OK
+        Response({'usertype': user.usertype})
+        if user.usertype != "Покупатель":
+            raise ValueError("Покупка доступна только покупателям")
+        # Получение товара из валидированных данных
+        product = serializer.validated_data["product"]
+        # Проверяем что объем покупки не превышает остаток на складе
+        product_amount = product.quantity
+        sale_amount = serializer.validated_data["quantity"]
+        if sale_amount > product_amount:
+            raise ValueError("Количество превышает остаток на складе")
+        # Если проверка ок - уменьшаем количество товара на складе - OK
+        product.quantity -= serializer.validated_data["quantity"]
         product.save()  # Сохранение обновленного товара
+        # Сохранение объекта с указанием покупателя
+#        serializer.save(customer=user) #если так - Sale() got unexpected arg "customer"
+        # Сохранение объекта
+        serializer.save()
