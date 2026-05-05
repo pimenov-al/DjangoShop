@@ -1,6 +1,11 @@
 from rest_framework.routers import DefaultRouter
 
-from api.views import UserModelViewSet, SaleModelViewSet, ProductModelViewSet, StorageModelViewSet, PurchaseModelViewSet
+from api.views import (UserModelViewSet,
+                       SaleModelViewSet,
+                       ProductModelViewSet,
+                       StorageModelViewSet,
+                       PurchaseModelViewSet
+                       )
 
 
 router = DefaultRouter() # заводим роутер

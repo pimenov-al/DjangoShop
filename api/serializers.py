@@ -3,17 +3,14 @@ from rest_framework import validators
 from api.models import ApiUser, Storage, Product, Purchase, Sale
 
 
-# СДЕЛАТЬ - проверить что норм. протяну выбор типа юзера из списка - поставщик, покупатель
-
 class UserSerializer(serializers.Serializer):
-    #какие поля хотии отдавать\получать
+    # какие поля хотии отдавать\получать
     # валидатор проверяет уникальность (имя пользователя и почта)
     username = serializers.CharField(max_length=128, validators=[
         validators.UniqueValidator(ApiUser.objects.all())
     ])
 
-    # ПРОВЕРИТЬ - ЧТО норм. протянул тип юзера - поставщик, покупатель
-    usertype = serializers.CharField(max_length=20)
+    usertype = serializers.CharField(max_length=128)
 
     email = serializers.EmailField(validators=[
         validators.UniqueValidator(ApiUser.objects.all())
@@ -61,6 +58,7 @@ class ProductSerializer(serializers.ModelSerializer):
         extra_kwarg = {"id":{"read_only": True}} #кроме id
 
 
+# закупка
 class PurchaseSerializer(serializers.ModelSerializer):
     class Meta:
         model = Purchase
@@ -68,6 +66,7 @@ class PurchaseSerializer(serializers.ModelSerializer):
         extra_kwarg = {"id":{"read_only": True}} #кроме id
 
 
+# покупка
 class SaleSerializer(serializers.ModelSerializer):
     class Meta:
         model = Sale
